@@ -1,4 +1,7 @@
 ---
+# Continue when a share can not be mounted
+nfs_mount_ignore_errors: false
+
 nfs_mount: []
 #  - nfs_folder: "/data/backup1"
 #    nfs_server: "10.1.1.1:/mnt/backup1"

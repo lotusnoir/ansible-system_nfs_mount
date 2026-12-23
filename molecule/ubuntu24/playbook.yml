@@ -29,6 +29,7 @@
       ansible.builtin.include_role:
         name: ansible-system_nfs_mount
       vars:
+        nfs_mount_ignore_errors: true
         nfs_mount:
           - nfs_folder: /data/backup1
             nfs_server: 127.0.0.1:/mnt/backup1

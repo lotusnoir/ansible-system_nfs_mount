@@ -4,6 +4,12 @@
     - nfs_mount is defined
     - nfs_mount | length > 0
   block:
+    - name: "Check if the NFS client is installed"
+      ansible.builtin.stat:
+        path: /usr/sbin/mount.nfs
+        get_checksum: false
+      register: __nfs_client
+
     - name: "Install the NFS client"
       ansible.builtin.package:
         name: "{{ 'nfs-common' if ansible_facts.os_family == 'Debian' else 'nfs-utils' }}"
@@ -12,6 +18,7 @@
       retries: 12
       delay: 10
       until: __pkg_result is success
+      when: not __nfs_client.stat.exists
 
     # - name: "Find mount point on fstab"
     #   ansible.builtin.command: "cat /etc/fstab"
@@ -47,7 +54,7 @@
         opts: "{{ item.nfs_opts | default(omit) }}"
         state: mounted
       with_items: "{{ nfs_mount }}"
-      ignore_errors: true
+      ignore_errors: "{{ nfs_mount_ignore_errors | bool }}"
       async: 30   # How long to run?
-      poll: 5     # How frequently to check?
+      poll: 1     # How frequently to check?
       # when: not nfs_reach.results[0].failed
