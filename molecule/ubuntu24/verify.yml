@@ -12,3 +12,9 @@
     - name: Check the mount point
       ansible.builtin.command: 'test -d /data/backup1'
       changed_when: false
+
+    - name: Check the mode of an existing folder is kept
+      ansible.builtin.command: 'stat -c %a /data/existing'
+      register: __check
+      changed_when: false
+      failed_when: __check.stdout != '2770'

@@ -12,18 +12,6 @@
           - '!all'
           - 'distribution'
 
-    # The test images have no package list. Here and not in prepare.yml, which would be one more playbook to start
-    - name: Update apt cache
-      ansible.builtin.apt:
-        update_cache: true
-        cache_valid_time: 600
-      register: __apt_update
-      until: __apt_update is succeeded
-      retries: 3
-      delay: 10
-      changed_when: false
-      when: ansible_facts.os_family == 'Debian'
-
   tasks:
     - name: Include role
       ansible.builtin.include_role:
@@ -33,4 +21,7 @@
         nfs_mount:
           - nfs_folder: /data/backup1
             nfs_server: 127.0.0.1:/mnt/backup1
+            nfs_opts: soft,retry=0
+          - nfs_folder: /data/existing
+            nfs_server: 127.0.0.1:/mnt/existing
             nfs_opts: soft,retry=0

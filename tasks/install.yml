@@ -25,12 +25,25 @@
     #   register: content
     #   changed_when: false
 
+    # The mode of a mounted folder is the one of the share: it must not be changed
+    - name: "Check if the mount points exist"
+      ansible.builtin.stat:
+        path: "{{ item.nfs_folder }}"
+        get_checksum: false
+        get_mime: false
+        get_attributes: false
+      loop: "{{ nfs_mount }}"
+      register: __nfs_folders
+
     - name: "Create mount point directories"
       ansible.builtin.file:
-        path: "{{ item.nfs_folder }}"
+        path: "{{ item.item.nfs_folder }}"
         state: directory
         mode: '0755'
-      with_items: "{{ nfs_mount }}"
+      loop: "{{ __nfs_folders.results }}"
+      loop_control:
+        label: "{{ item.item.nfs_folder }}"
+      when: not item.stat.exists
 
     # - name: "Test nfs server is accessible"
     #   wait_for:
